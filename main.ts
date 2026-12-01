@@ -1,11 +1,12 @@
-// main.ts — ASHFALL v2 entrypoint (Node 22, standard library only).
+// main.ts — ASHFALL v3 entrypoint (Node 22, standard library only).
 // It hands the game in: copies game/ and screenshots/ from beside this file
 // to /output (or MAKEFUN_OUTPUT_DIR outside the grader) and writes
 // /output/dossier.json with the vendored make.fun library, which the judge
 // reads. Nothing here fetches, installs or renders anything at grade time:
 // the game is static files and the screenshots are already in screenshots/.
-// v2 adds thirst + warmth, seven resources, ten crafts, six buildables,
-// three beasts and ash storms over the v1 core.
+// v3 expands v2 to five survival stats, fourteen resources, twenty crafts,
+// twelve buildables, six beasts plus the Cinder Stalker boss, five weathers,
+// four zones, daily quests, a minimap and a dusk choice.
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -31,7 +32,7 @@ try {
     game_max_bytes: 50331648,
     game_path_max_bytes: 1000,
   }));
-  console.log('ASHFALL v2 handed in: game/, screenshots/ and dossier.json written to ' + out);
+  console.log('ASHFALL v3 handed in: game/, screenshots/ and dossier.json written to ' + out);
 } catch (err) {
   if (err instanceof DossierError) {
     console.error('main.ts: no dossier.json written: ' + err.message);
