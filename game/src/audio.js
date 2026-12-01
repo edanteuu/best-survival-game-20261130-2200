@@ -1,8 +1,9 @@
-// Synthesized WebAudio sounds for ASHFALL v2: no audio files, everything is
+// Synthesized WebAudio sounds for ASHFALL v3: no audio files, everything is
 // generated. A soft wind-and-drum ambience loop, chop/gather thunks, beast
-// growls and charges, craft chimes, drinking, healing and UI ticks. All
-// audio starts only after the first user gesture (browser autoplay rule);
-// the M key mutes.
+// growls, bow twangs, fishing splashes, kiln crackles, the Stalker's roar
+// and counter chime, craft chimes and UI ticks. All audio starts only after
+// the first user gesture (browser autoplay rule); the M key mutes.
+
 export function createAudio() {
   let ctx = null;
   let master = null;
@@ -91,15 +92,26 @@ export function createAudio() {
     get muted() { return muted; },
     chop() { noise(0.09, 0.35, 900); tone(180, 0.08, 'triangle', 0.2, 90); },
     gather() { tone(660, 0.12, 'sine', 0.22, 880); tone(990, 0.1, 'sine', 0.12, 1180); },
+    crystal() { tone(1568, 0.2, 'sine', 0.2, 2093); tone(2093, 0.28, 'sine', 0.14, 2637); },
     eat() { tone(520, 0.09, 'sine', 0.2, 700); tone(700, 0.09, 'sine', 0.15, 900); },
     build() { noise(0.18, 0.3, 600); tone(220, 0.2, 'triangle', 0.25, 330); },
     hurt() { tone(160, 0.25, 'sawtooth', 0.25, 70); },
-    wolfDie() { tone(300, 0.4, 'sawtooth', 0.2, 60); noise(0.3, 0.15, 500); },
     beastDie() { tone(260, 0.45, 'sawtooth', 0.22, 55); noise(0.35, 0.16, 480); },
     boarCharge() { tone(120, 0.5, 'sawtooth', 0.2, 210); noise(0.4, 0.18, 700); },
     craft() { tone(880, 0.1, 'triangle', 0.2, 1175); tone(1175, 0.14, 'triangle', 0.16, 1568); },
     drink() { tone(400, 0.2, 'sine', 0.16, 260); noise(0.18, 0.08, 1200); },
     heal() { tone(587, 0.22, 'sine', 0.16, 880); tone(880, 0.3, 'sine', 0.12, 1175); },
+    bow() { tone(240, 0.12, 'triangle', 0.22, 90); noise(0.08, 0.1, 2000); },
+    fish() { noise(0.2, 0.14, 1400); tone(740, 0.14, 'sine', 0.18, 990); },
+    splash() { noise(0.22, 0.12, 1100); },
+    kiln() { noise(0.4, 0.2, 500); tone(140, 0.3, 'triangle', 0.14, 90); },
+    trap() { tone(320, 0.1, 'square', 0.16, 180); noise(0.12, 0.18, 900); },
+    quest() { [659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'triangle', 0.18), i * 110)); },
+    duskChoice() { tone(440, 0.18, 'sine', 0.16, 587); tone(587, 0.22, 'sine', 0.12, 740); },
+    bossRoar() { tone(70, 0.9, 'sawtooth', 0.26, 45); tone(52, 0.9, 'square', 0.12, 38); noise(0.7, 0.14, 400); },
+    bossTelegraph() { tone(180, 0.5, 'sawtooth', 0.18, 320); },
+    counter() { tone(1046, 0.12, 'triangle', 0.24, 1568); tone(1568, 0.2, 'triangle', 0.2, 2093); noise(0.15, 0.12, 1800); },
+    bossDie() { tone(200, 0.8, 'sawtooth', 0.24, 40); noise(0.7, 0.18, 380); },
     beacon() { [392, 523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, 0.6, 'triangle', 0.2), i * 140)); noise(0.8, 0.12, 900); },
     growl() { tone(90, 0.7, 'sawtooth', 0.14, 55); tone(65, 0.7, 'square', 0.07, 45); },
     dawn() { tone(392, 0.5, 'sine', 0.18, 523); tone(523, 0.6, 'sine', 0.15, 659); },
