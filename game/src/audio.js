@@ -1,7 +1,8 @@
-// Synthesized WebAudio sounds for ASHFALL: no audio files, everything is
-// generated. A soft wind-and-drum ambience loop, chop/gather thunks, wolf
-// growls, fire crackle and UI ticks. All audio starts only after the first
-// user gesture (browser autoplay rule); the M key mutes.
+// Synthesized WebAudio sounds for ASHFALL v2: no audio files, everything is
+// generated. A soft wind-and-drum ambience loop, chop/gather thunks, beast
+// growls and charges, craft chimes, drinking, healing and UI ticks. All
+// audio starts only after the first user gesture (browser autoplay rule);
+// the M key mutes.
 export function createAudio() {
   let ctx = null;
   let master = null;
@@ -94,6 +95,12 @@ export function createAudio() {
     build() { noise(0.18, 0.3, 600); tone(220, 0.2, 'triangle', 0.25, 330); },
     hurt() { tone(160, 0.25, 'sawtooth', 0.25, 70); },
     wolfDie() { tone(300, 0.4, 'sawtooth', 0.2, 60); noise(0.3, 0.15, 500); },
+    beastDie() { tone(260, 0.45, 'sawtooth', 0.22, 55); noise(0.35, 0.16, 480); },
+    boarCharge() { tone(120, 0.5, 'sawtooth', 0.2, 210); noise(0.4, 0.18, 700); },
+    craft() { tone(880, 0.1, 'triangle', 0.2, 1175); tone(1175, 0.14, 'triangle', 0.16, 1568); },
+    drink() { tone(400, 0.2, 'sine', 0.16, 260); noise(0.18, 0.08, 1200); },
+    heal() { tone(587, 0.22, 'sine', 0.16, 880); tone(880, 0.3, 'sine', 0.12, 1175); },
+    beacon() { [392, 523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, 0.6, 'triangle', 0.2), i * 140)); noise(0.8, 0.12, 900); },
     growl() { tone(90, 0.7, 'sawtooth', 0.14, 55); tone(65, 0.7, 'square', 0.07, 45); },
     dawn() { tone(392, 0.5, 'sine', 0.18, 523); tone(523, 0.6, 'sine', 0.15, 659); },
     night() { tone(220, 0.8, 'sine', 0.16, 165); tone(110, 1.0, 'sine', 0.12, 82); },
