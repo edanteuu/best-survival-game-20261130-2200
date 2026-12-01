@@ -1,5 +1,6 @@
-// A small seeded random number generator (mulberry32): the same seed gives the
-// same island, which is what makes the screenshot scenes repeatable.
+// Seeded randomness for ASHFALL v3: the same seed always grows the same
+// island, which is what makes the screenshot scenes repeatable.
+
 export function createRandom(seed) {
   let a = seed | 0;
   return function random() {
@@ -13,4 +14,9 @@ export function createRandom(seed) {
 /** Deterministic pick from an array with a seeded random. */
 export function pick(rand, arr) {
   return arr[Math.floor(rand() * arr.length)];
+}
+
+/** Seeded integer in [lo, hi], inclusive. */
+export function randInt(rand, lo, hi) {
+  return lo + Math.floor(rand() * (hi - lo + 1));
 }
