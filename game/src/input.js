@@ -1,9 +1,10 @@
-// Keyboard and pointer input for ASHFALL.
-// WASD / arrows move, E gathers, Space or click attacks, Q eats a berry,
-// 1/2/3 or B opens the build menu, P pauses, M mutes, Enter/Space starts.
-// Held keys give a steering direction; one-shot presses are queued as bit
-// flags and taken once by the loop, so a press between two frames is never
-// lost and never counted twice.
+// Keyboard and pointer input for ASHFALL v2.
+// WASD / arrows move, E gathers (and drinks at the pond, lights the beacon),
+// Space or click attacks, Q eats, F drinks, R heals, B opens the build menu
+// (1-6 picks), C opens the craft menu (1-0 picks), P pauses, M mutes,
+// Enter/Space starts. Held keys give a steering direction; one-shot presses
+// are queued as bit flags and taken once by the loop, so a press between
+// two frames is never lost and never counted twice.
 export const ACTION_CONFIRM = 1;
 export const ACTION_PAUSE = 2;
 export const ACTION_GATHER = 4;
@@ -11,6 +12,9 @@ export const ACTION_ATTACK = 8;
 export const ACTION_EAT = 16;
 export const ACTION_BUILD = 32;
 export const ACTION_MUTE = 64;
+export const ACTION_CRAFT = 128;
+export const ACTION_DRINK = 256;
+export const ACTION_HEAL = 512;
 
 const UP = new Set(['ArrowUp', 'KeyW']);
 const DOWN = new Set(['ArrowDown', 'KeyS']);
@@ -20,8 +24,11 @@ const CONFIRM = new Set(['Enter']);
 const GATHER = new Set(['KeyE']);
 const ATTACK = new Set(['Space']);
 const EAT = new Set(['KeyQ']);
+const DRINK = new Set(['KeyF']);
+const HEAL = new Set(['KeyR']);
 const BUILD = new Set(['KeyB']);
-const BUILD_SELECT = new Set(['Digit1', 'Digit2', 'Digit3']);
+const CRAFT = new Set(['KeyC']);
+const SELECT = new Set(['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0']);
 const PAUSE = new Set(['KeyP', 'Escape']);
 const MUTE = new Set(['KeyM']);
 
@@ -35,7 +42,7 @@ export function createInput(target) {
   let mouseX = 0;
   let mouseY = 0;
   let mouseDown = false;
-  let buildKey = 0;
+  let selectKey = 0;
 
   window.addEventListener('keydown', (event) => {
     if (UP.has(event.code)) up = true;
@@ -46,12 +53,16 @@ export function createInput(target) {
     else if (GATHER.has(event.code)) { gather = true; if (!event.repeat) actions |= ACTION_GATHER; }
     else if (ATTACK.has(event.code)) { if (!event.repeat) actions |= ACTION_ATTACK; }
     else if (EAT.has(event.code)) { if (!event.repeat) actions |= ACTION_EAT; }
+    else if (DRINK.has(event.code)) { if (!event.repeat) actions |= ACTION_DRINK; }
+    else if (HEAL.has(event.code)) { if (!event.repeat) actions |= ACTION_HEAL; }
     else if (BUILD.has(event.code)) {
       if (!event.repeat) actions |= ACTION_BUILD;
-    } else if (BUILD_SELECT.has(event.code)) {
-      // Number keys pick a build card; they never toggle the menu itself.
+    } else if (CRAFT.has(event.code)) {
+      if (!event.repeat) actions |= ACTION_CRAFT;
+    } else if (SELECT.has(event.code)) {
+      // Number keys pick a menu card; they never toggle a menu itself.
       if (!event.repeat) {
-        buildKey = event.code === 'Digit1' ? 1 : event.code === 'Digit2' ? 2 : 3;
+        selectKey = event.code === 'Digit0' ? 10 : Number(event.code.slice(5));
       }
     } else if (PAUSE.has(event.code)) { if (!event.repeat) actions |= ACTION_PAUSE; }
     else if (MUTE.has(event.code)) { if (!event.repeat) actions |= ACTION_MUTE; }
@@ -96,9 +107,9 @@ export function createInput(target) {
     takeActions() {
       const taken = actions;
       actions = 0;
-      const key = buildKey;
-      buildKey = 0;
-      return { flags: taken, buildKey: key };
+      const key = selectKey;
+      selectKey = 0;
+      return { flags: taken, selectKey: key };
     },
     /** True while the gather key (E) is held down. */
     gatherHeld() {
