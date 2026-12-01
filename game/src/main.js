@@ -1,10 +1,17 @@
-// ASHFALL — Seven Nights on Cinder Isle. App entrypoint: canvas setup, the
-// fixed-step loop, screen flow (title → play → pause / game over / win) and
-// the deterministic ?shot= staging used for the screenshots.
+// ASHFALL v2 — Seven Nights on Cinder Isle. App entrypoint: canvas setup,
+// the fixed-step loop, screen flow (title → play → pause / game over / win),
+// build + craft menus, and the deterministic ?shot= staging used for the
+// screenshots.
 import { FIELD, STEP } from './config.js';
 import { createAudio } from './audio.js';
-import { ACTION_ATTACK, ACTION_BUILD, ACTION_CONFIRM, ACTION_EAT, ACTION_GATHER, ACTION_MUTE, ACTION_PAUSE, createInput } from './input.js';
-import { BUILD_OPTIONS, SCREEN_OVER, SCREEN_PAUSE, SCREEN_PLAY, SCREEN_TITLE, SCREEN_WIN, createGame } from './game.js';
+import {
+  ACTION_ATTACK, ACTION_BUILD, ACTION_CONFIRM, ACTION_CRAFT, ACTION_DRINK,
+  ACTION_EAT, ACTION_GATHER, ACTION_HEAL, ACTION_MUTE, ACTION_PAUSE, createInput,
+} from './input.js';
+import {
+  BUILD_OPTIONS, CRAFT_OPTIONS, SCREEN_OVER, SCREEN_PAUSE, SCREEN_PLAY,
+  SCREEN_TITLE, SCREEN_WIN, createGame,
+} from './game.js';
 import { createRenderer } from './render.js';
 import { stageShot } from './shots.js';
 
@@ -44,7 +51,7 @@ if (shotName) {
   const frame = (now) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    const { flags, buildKey } = input.takeActions();
+    const { flags, selectKey } = input.takeActions();
     if (flags & ACTION_MUTE) {
       game.muted = audio.toggleMute();
     }
@@ -61,20 +68,44 @@ if (shotName) {
       } else {
         if (flags & ACTION_BUILD) {
           game.buildOpen = !game.buildOpen;
+          if (game.buildOpen) game.craftOpen = false;
           audio.click();
         }
-        if (game.buildOpen && buildKey >= 1 && buildKey <= 3) {
-          game.build(BUILD_OPTIONS[buildKey - 1].kind);
+        if (flags & ACTION_CRAFT) {
+          game.craftOpen = !game.craftOpen;
+          if (game.craftOpen) game.buildOpen = false;
+          audio.click();
         }
-        if (flags & ACTION_EAT) game.eatBerry();
-        if (flags & ACTION_ATTACK) game.attack();
-        // Mouse click on a build card while the menu is open (click edge only).
+        if (selectKey >= 1) {
+          if (game.buildOpen && selectKey <= BUILD_OPTIONS.length) {
+            game.buildCursor = selectKey - 1;
+            game.build(BUILD_OPTIONS[selectKey - 1].kind);
+          } else if (game.craftOpen && selectKey <= CRAFT_OPTIONS.length) {
+            game.craftCursor = selectKey - 1;
+            game.craft(CRAFT_OPTIONS[selectKey - 1].key);
+          }
+        }
+        if (flags & ACTION_EAT) game.eat();
+        if (flags & ACTION_DRINK) game.drink();
+        if (flags & ACTION_HEAL) game.heal();
+        if (flags & ACTION_ATTACK && !game.buildOpen && !game.craftOpen) game.attack();
+        // Mouse click on a menu card while a menu is open (click edge only).
         const mouse = input.mouse();
-        if (game.buildOpen && mouse.down && !prevMouseDown) {
-          const idx = Math.floor((mouse.y - 240) / 72);
-          if (idx >= 0 && idx < BUILD_OPTIONS.length && Math.abs(mouse.x - 640) < 270) {
-            game.buildCursor = idx;
-            game.build(BUILD_OPTIONS[idx].kind);
+        if (mouse.down && !prevMouseDown) {
+          if (game.buildOpen) {
+            const idx = Math.floor((mouse.y - 182) / 64);
+            if (idx >= 0 && idx < BUILD_OPTIONS.length && Math.abs(mouse.x - 640) < 300) {
+              game.buildCursor = idx;
+              game.build(BUILD_OPTIONS[idx].kind);
+            }
+          } else if (game.craftOpen) {
+            const col = mouse.x < 640 ? 0 : 1;
+            const row = Math.floor((mouse.y - 156) / 84);
+            const idx = row * 2 + col;
+            if (row >= 0 && row < 5 && idx < CRAFT_OPTIONS.length) {
+              game.craftCursor = idx;
+              game.craft(CRAFT_OPTIONS[idx].key);
+            }
           }
         }
         prevMouseDown = mouse.down;
@@ -110,7 +141,7 @@ if (shotName) {
     if (statusEl) {
       const night = game.world.night();
       statusEl.textContent = game.screen === SCREEN_PLAY
-        ? `${night ? 'Night' : 'Day'} ${game.world.day}. Health ${Math.ceil(game.health)}, hunger ${Math.ceil(game.hunger)}. Wood ${game.inv.wood}, stone ${game.inv.stone}, berries ${game.inv.berry}.`
+        ? `${night ? 'Night' : 'Day'} ${game.world.day}. Health ${Math.ceil(game.health)}, hunger ${Math.ceil(game.hunger)}, thirst ${Math.ceil(game.thirst)}, warmth ${Math.ceil(game.warmth)}. Wood ${game.inv.wood}, stone ${game.inv.stone}, berries ${game.inv.berry}, fiber ${game.inv.fiber}, flint ${game.inv.flint}, meat ${game.inv.meat}, water ${game.inv.water}.`
         : game.screen;
     }
     renderer.render(game);
